@@ -10,22 +10,14 @@ Kalob connected `isaiahball.com` in Vercel and asked for whatever the site neede
 
 **Fixed:**
 
-- **Inquiry form silently dropped every submission.** It showed "Your inquiry is in" while only logging server-side. `src/app/actions.ts` now emails each inquiry through Resend's REST API (no new dependency), with `reply_to` set to the sender. If delivery isn't configured or fails, the visitor sees a "send it by email" step with their message pre-filled in a `mailto:` link plus the plain address, and the inquiry is logged. Nothing is lost silently. Also added: a honeypot field, length caps, and keeping typed values after a validation error (React 19 resets uncontrolled fields after every form action, so one missed field used to wipe the whole form).
+- **Inquiry form silently dropped every submission.** It showed "Your inquiry is in" while only logging server-side. Per Kalob, the form is now email-only (no email service): clicking "Email Isaiah" opens the visitor's email app with a message to `CONTACT_EMAIL` already written (subject `<Reason> inquiry from <Name>`, their message, their name). The server action (`src/app/actions.ts`) is gone, so there's nothing to configure. The Email field was dropped since the message comes from the visitor's own address. The address is shown under the button, with a "Try again" link after clicking, for in-app browsers (Instagram, TikTok) that can't open a mail app. The validation error was rust on ink (~3:1, fails AA) and is now paper.
 - **Fabricated metrics were live.** Engagement (8.4%) and 30-Day Views (428K) were demo values shown on the site with a "placeholder demo values" disclaimer. Removed both and the disclaimer. Follower counts (updated 2026-09-24) remain. Add verified metrics back in `social-presence.tsx`.
 - **Share previews were broken.** The OG image was the raw 9 MB, 3398×4702 photo (over Facebook's 8 MB and X's 5 MB limits) with wrong declared dimensions. Now 1200×630 JPEGs (~80 KB) via the `opengraph-image.jpg` file convention: home (Look 01 seated portrait) and `/links` (Look 03 columns), each with alt text, plus `twitter:card` `summary_large_image`.
 - **Default Next.js favicon.** Replaced with an "IB" Fraunces monogram (paper on ink): `favicon.ico` (16/32/48), `icon.png` (512), and `apple-icon.png` (180).
 - **No `robots.txt` / `sitemap.xml`** (both 404'd on the live domain). Added `src/app/robots.ts` and `src/app/sitemap.ts` (`/`, `/links`). Added a homepage canonical (`/`).
 - `/links` ambient background image now loads eagerly. Next flagged it as the LCP element, and it's only a 96px image.
 
-**Verified:** typecheck, lint, build (all routes static, incl. robots/sitemap/OG/icons). Playwright smoke + axe on `/` and `/links`, desktop + mobile: 8/8 pass. Form tested in a real browser against `next start`: validation error keeps all four fields, the no-key path shows the mailto fallback with the message pre-filled, the honeypot path shows success without sending, and a rejected key (real Resend API, 401) falls back correctly. Zero console errors, zero horizontal overflow on Social Presence at 1440/390.
-
-**To turn on email delivery (needs account access, not code):**
-
-1. Create a Resend account and add the domain `isaiahball.com`. Add the DNS records Resend shows at GoDaddy (the domain's DNS host).
-2. Create an API key and add it in Vercel → isaiah-website → Settings → Environment Variables as `RESEND_API_KEY` (Production).
-3. Redeploy. Optional: `INQUIRY_TO_EMAIL` (default `isaiahball2020@gmail.com`) and `INQUIRY_FROM_EMAIL` (default `Isaiah Ball Website <inquiries@isaiahball.com>`).
-
-Until then, the form hands visitors a pre-filled email rather than pretending to send.
+**Verified:** typecheck, lint, build (all routes static, incl. robots/sitemap/OG/icons). Playwright smoke + axe on `/` and `/links`, desktop + mobile: 8/8 pass. Form tested in a real browser: empty and too-short submissions show the error (axe-clean in that state), and a valid one builds the pre-filled `mailto:` and shows the fallback note, keeping what was typed. Zero console errors, zero horizontal overflow on Social Presence at 1440/390.
 
 ## Added 2026-11-25: link-in-bio page (`/links`)
 
@@ -94,7 +86,7 @@ Demo values (12.8K / 8.4% / 6.2K / 428K) populate `social-presence.tsx`'s `PLATF
 
 **Carried over from prior status:**
 
-- Email delivery: code done (Resend). Needs `RESEND_API_KEY` in Vercel plus domain verification in Resend. See the 2026-12-04 entry.
+- Email delivery: decided 2026-12-04. No email service; the form opens a pre-filled email to Isaiah.
 - Production domain: resolved, `isaiahball.com` is live (2026-12-04).
 - Repo carries ~123MB of full-resolution images in git history — still a launch-readiness item
 - Single-page vs. dedicated Inquiry page — still assumes single-page

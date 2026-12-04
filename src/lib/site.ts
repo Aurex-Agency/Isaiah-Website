@@ -2,6 +2,6 @@
 
 export const SITE_URL = "https://isaiahball.com";
 
-// Where collab and booking inquiries go: the homepage form (default
-// recipient) and the /links "Collab With Me" email button.
+// Where collab and booking inquiries go: the homepage inquiry form and the
+// /links "Collab With Me" button both open a pre-filled email to it.
 export const CONTACT_EMAIL = "isaiahball2020@gmail.com";
