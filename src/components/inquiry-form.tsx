@@ -1,31 +1,51 @@
 "use client";
 
-import { useActionState } from "react";
-import { submitInquiry, type InquiryFormState } from "@/app/actions";
+import { useState, type FormEvent } from "react";
+import { CONTACT_EMAIL } from "@/lib/site";
 
-const initialState: InquiryFormState = { status: "idle" };
+// The form doesn't send anything itself: clicking the button opens the
+// visitor's email app with a message to Isaiah already written from what
+// they typed. Their reply address is whatever account they send from.
 
 const REASONS = ["Brand Partnership", "Modeling", "Creative or Local Project"];
 
 const fieldClasses =
   "w-full border-b border-paper/30 bg-transparent py-3 font-sans text-paper placeholder:text-paper/40 focus:border-paper focus:outline-none";
 
-export function InquiryForm() {
-  const [state, formAction, isPending] = useActionState(
-    submitInquiry,
-    initialState,
-  );
+type Status =
+  | { kind: "idle" }
+  | { kind: "error"; message: string }
+  | { kind: "opened"; href: string };
 
-  if (state.status === "success") {
-    return (
-      <p className="font-display text-paper text-2xl" role="status">
-        Thanks. Your inquiry is in. Isaiah will be in touch soon.
-      </p>
-    );
+export function InquiryForm() {
+  const [status, setStatus] = useState<Status>({ kind: "idle" });
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const name = String(data.get("name") ?? "").trim();
+    const reason = String(data.get("reason") ?? "").trim();
+    const message = String(data.get("message") ?? "").trim();
+
+    if (!name || !reason || !message) {
+      setStatus({ kind: "error", message: "Please fill in every field." });
+      return;
+    }
+    if (message.length < 10) {
+      setStatus({
+        kind: "error",
+        message: "Please add a little more detail to your message.",
+      });
+      return;
+    }
+
+    const href = mailtoFor({ name, reason, message });
+    setStatus({ kind: "opened", href });
+    window.location.href = href;
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-6" noValidate>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-6" noValidate>
       <div>
         <label
           htmlFor="name"
@@ -37,22 +57,7 @@ export function InquiryForm() {
           id="name"
           name="name"
           type="text"
-          required
-          className={fieldClasses}
-        />
-      </div>
-
-      <div>
-        <label
-          htmlFor="email"
-          className="text-paper/60 mb-1 block font-sans text-sm"
-        >
-          Email
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
+          autoComplete="name"
           required
           className={fieldClasses}
         />
@@ -115,19 +120,57 @@ export function InquiryForm() {
         />
       </div>
 
-      {state.status === "error" && (
-        <p className="text-rust font-sans text-sm" role="alert">
-          {state.message}
+      {status.kind === "error" && (
+        <p className="text-paper font-sans text-sm" role="alert">
+          {status.message}
         </p>
       )}
 
       <button
         type="submit"
-        disabled={isPending}
-        className="border-paper font-display text-paper mt-2 w-fit border-b text-lg transition-opacity hover:opacity-70 disabled:opacity-50"
+        className="border-paper font-display text-paper mt-2 w-fit border-b text-lg transition-opacity hover:opacity-70"
       >
-        {isPending ? "Sending…" : "Send Inquiry"}
+        Email Isaiah
       </button>
+
+      {/* In-app browsers (Instagram, TikTok) often can't open a mail app. */}
+      <p role="status" className="text-paper/70 font-sans text-sm">
+        {status.kind === "opened" ? (
+          <>
+            Your email app should open with your message ready to send.
+            Didn&apos;t open?{" "}
+            <a
+              href={status.href}
+              className="text-paper underline underline-offset-4"
+            >
+              Try again
+            </a>{" "}
+            or write to{" "}
+            <span className="text-paper select-all">{CONTACT_EMAIL}</span>
+          </>
+        ) : (
+          <>
+            Opens your email app. Or write to{" "}
+            <span className="text-paper select-all">{CONTACT_EMAIL}</span>
+          </>
+        )}
+      </p>
     </form>
   );
+}
+
+function mailtoFor({
+  name,
+  reason,
+  message,
+}: {
+  name: string;
+  reason: string;
+  message: string;
+}) {
+  const subject = `${reason} inquiry from ${name}`;
+  const body = ["Hi Isaiah,", "", message, "", name].join("\r\n");
+  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+    subject,
+  )}&body=${encodeURIComponent(body)}`;
 }

@@ -14,13 +14,7 @@ export const metadata: Metadata = {
     description,
     url: "/links",
     siteName: "Isaiah Ball",
-    images: [
-      {
-        url: "/images/looks/01-studio/01-hero-wide-establishing.jpg",
-        width: 1200,
-        height: 1600,
-      },
-    ],
+    // Share image: src/app/links/opengraph-image.jpg (picked up by Next).
     locale: "en_US",
     type: "profile",
   },

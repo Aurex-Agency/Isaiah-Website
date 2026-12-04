@@ -1,6 +1,23 @@
 # Aurex Status — Isaiah Ball Personal Brand Website
 
-Last updated: 2026-08-17
+Last updated: 2026-12-04
+
+## Added 2026-12-04: live-domain readiness (`isaiahball.com`)
+
+Kalob connected `isaiahball.com` in Vercel and asked for whatever the site needed to be ready on it.
+
+**Domain (checked, no change needed):** `isaiahball.com` is the production domain and `www` 308-redirects to it. Both are verified with valid DNS (GoDaddy nameservers) and HTTP→HTTPS works. Vercel recommends a second apex A record, `216.150.16.1` next to the existing `216.150.1.1`. It isn't required but adds redundancy. `metadataBase` already pointed at `https://isaiahball.com`, now in `src/lib/site.ts` (`SITE_URL`, `CONTACT_EMAIL`).
+
+**Fixed:**
+
+- **Inquiry form silently dropped every submission.** It showed "Your inquiry is in" while only logging server-side. Per Kalob, the form is now email-only (no email service): clicking "Email Isaiah" opens the visitor's email app with a message to `CONTACT_EMAIL` already written (subject `<Reason> inquiry from <Name>`, their message, their name). The server action (`src/app/actions.ts`) is gone, so there's nothing to configure. The Email field was dropped since the message comes from the visitor's own address. The address is shown under the button, with a "Try again" link after clicking, for in-app browsers (Instagram, TikTok) that can't open a mail app. The validation error was rust on ink (~3:1, fails AA) and is now paper.
+- **Fabricated metrics were live.** Engagement (8.4%) and 30-Day Views (428K) were demo values shown on the site with a "placeholder demo values" disclaimer. Removed both and the disclaimer. Follower counts (updated 2026-09-24) remain. Add verified metrics back in `social-presence.tsx`.
+- **Share previews were broken.** The OG image was the raw 9 MB, 3398×4702 photo (over Facebook's 8 MB and X's 5 MB limits) with wrong declared dimensions. Now 1200×630 JPEGs (~80 KB) via the `opengraph-image.jpg` file convention: home (Look 01 seated portrait) and `/links` (Look 03 columns), each with alt text, plus `twitter:card` `summary_large_image`.
+- **Default Next.js favicon.** Replaced with an "IB" Fraunces monogram (paper on ink): `favicon.ico` (16/32/48), `icon.png` (512), and `apple-icon.png` (180).
+- **No `robots.txt` / `sitemap.xml`** (both 404'd on the live domain). Added `src/app/robots.ts` and `src/app/sitemap.ts` (`/`, `/links`). Added a homepage canonical (`/`).
+- `/links` ambient background image now loads eagerly. Next flagged it as the LCP element, and it's only a 96px image.
+
+**Verified:** typecheck, lint, build (all routes static, incl. robots/sitemap/OG/icons). Playwright smoke + axe on `/` and `/links`, desktop + mobile: 8/8 pass. Form tested in a real browser: empty and too-short submissions show the error (axe-clean in that state), and a valid one builds the pre-filled `mailto:` and shows the fallback note, keeping what was typed. Zero console errors, zero horizontal overflow on Social Presence at 1440/390.
 
 ## Added 2026-11-25: link-in-bio page (`/links`)
 
@@ -69,9 +86,8 @@ Demo values (12.8K / 8.4% / 6.2K / 428K) populate `social-presence.tsx`'s `PLATF
 
 **Carried over from prior status:**
 
-- Email delivery integration (e.g. Resend) — form validates and logs server-side only, doesn't deliver anywhere real yet
-- Which contact email the form should eventually deliver to
-- Exact production domain — `layout.tsx` still uses a placeholder (`isaiahball.com`)
+- Email delivery: decided 2026-12-04. No email service; the form opens a pre-filled email to Isaiah.
+- Production domain: resolved, `isaiahball.com` is live (2026-12-04).
 - Repo carries ~123MB of full-resolution images in git history — still a launch-readiness item
 - Single-page vs. dedicated Inquiry page — still assumes single-page
 

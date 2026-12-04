@@ -3,31 +3,23 @@ import { AnimatedMetric } from "./motion/animated-metric";
 import { RevealTitle } from "./motion/reveal-title";
 
 // -----------------------------------------------------------------------
-// DEMO DATA ONLY. Isaiah's real follower counts, engagement rate, and
-// view figures have not been verified yet. These values exist purely so
-// the metric-reveal animation can be designed and reviewed — they are
-// NOT his real statistics and must not ship to production. Replace with
-// verified numbers (or remove the metrics entirely) before launch. See
-// AUREX-STATUS.md for exactly what's needed from Isaiah.
+// Only verified figures belong here: these appear on the live site in
+// front of brands. Follower counts last updated 2026-09-24. To show
+// another metric (engagement rate, 30-day views), add it to a platform's
+// `metrics` array once Isaiah has confirmed the real number.
 // -----------------------------------------------------------------------
 const PLATFORMS = [
   {
     name: "Instagram",
     handle: "@_.isaiahball",
     href: "https://www.instagram.com/_.isaiahball/",
-    metrics: [
-      { label: "Followers", value: "2,467" },
-      { label: "Engagement", value: "8.4%" },
-    ],
+    metrics: [{ label: "Followers", value: "2,467" }],
   },
   {
     name: "TikTok",
     handle: "@_isaiahball",
     href: "https://www.tiktok.com/@_isaiahball",
-    metrics: [
-      { label: "Followers", value: "2,941" },
-      { label: "30-Day Views", value: "428K" },
-    ],
+    metrics: [{ label: "Followers", value: "2,941" }],
   },
 ];
 
@@ -82,11 +74,6 @@ export function SocialPresence() {
           </div>
         ))}
       </div>
-
-      <p className="text-paper/55 mt-12 px-5 font-sans text-xs sm:px-8">
-        Metrics shown are placeholder demo values for design review only,
-        pending Isaiah&apos;s verified figures.
-      </p>
     </section>
   );
 }
