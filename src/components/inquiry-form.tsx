@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 import { submitInquiry, type InquiryFormState } from "@/app/actions";
+import { CONTACT_EMAIL } from "@/lib/site";
+import { EditorialLink } from "./editorial-link";
 
 const initialState: InquiryFormState = { status: "idle" };
 
@@ -24,8 +26,46 @@ export function InquiryForm() {
     );
   }
 
+  // Email delivery was unavailable. Nothing is lost: hand the visitor their
+  // message as a pre-filled email, with the address as a fallback.
+  if (state.status === "unsent" && state.mailtoHref) {
+    return (
+      <div role="status" className="flex flex-col gap-6">
+        <p className="font-display text-paper text-2xl">
+          One more step: send it by email.
+        </p>
+        <p className="text-paper/70 font-sans">
+          The form couldn&apos;t send your inquiry just now. Your message is
+          ready to go as an email to Isaiah.
+        </p>
+        <EditorialLink href={state.mailtoHref}>Send by Email</EditorialLink>
+        <p className="text-paper/70 font-sans text-sm">
+          Or write to{" "}
+          <span className="text-paper select-all">{CONTACT_EMAIL}</span>
+        </p>
+      </div>
+    );
+  }
+
+  const fields = state.fields;
+
   return (
     <form action={formAction} className="flex flex-col gap-6" noValidate>
+      {/* Honeypot for bots. Hidden from people and assistive tech. */}
+      <div
+        aria-hidden="true"
+        className="absolute -left-[9999px] h-px w-px overflow-hidden"
+      >
+        <label htmlFor="website">Website</label>
+        <input
+          id="website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+        />
+      </div>
+
       <div>
         <label
           htmlFor="name"
@@ -36,6 +76,7 @@ export function InquiryForm() {
         <input
           id="name"
           name="name"
+          defaultValue={fields?.name}
           type="text"
           required
           className={fieldClasses}
@@ -52,6 +93,7 @@ export function InquiryForm() {
         <input
           id="email"
           name="email"
+          defaultValue={fields?.email}
           type="email"
           required
           className={fieldClasses}
@@ -70,7 +112,7 @@ export function InquiryForm() {
             id="reason"
             name="reason"
             required
-            defaultValue=""
+            defaultValue={fields?.reason ?? ""}
             className={`${fieldClasses} appearance-none pr-6`}
           >
             <option value="" disabled className="text-paper/40">
@@ -109,6 +151,7 @@ export function InquiryForm() {
         <textarea
           id="message"
           name="message"
+          defaultValue={fields?.message}
           required
           rows={4}
           className={`${fieldClasses} resize-none`}

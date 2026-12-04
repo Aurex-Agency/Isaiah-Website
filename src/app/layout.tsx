@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -13,10 +14,8 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-const siteUrl = "https://isaiahball.com";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: "Isaiah Ball: Fashion Creator & Model, Nashville TN",
   description:
     "Isaiah Ball is a Nashville based fashion creator, model, and creative partner, available for brand partnerships, modeling, and creative collaborations.",
@@ -24,17 +23,14 @@ export const metadata: Metadata = {
     title: "Isaiah Ball: Fashion Creator & Model, Nashville TN",
     description:
       "Nashville based fashion creator, model, and creative partner.",
-    url: siteUrl,
+    url: SITE_URL,
     siteName: "Isaiah Ball",
-    images: [
-      {
-        url: "/images/looks/01-studio/01-hero-wide-establishing.jpg",
-        width: 1200,
-        height: 1600,
-      },
-    ],
+    // Share image: src/app/opengraph-image.jpg (1200×630, picked up by Next).
     locale: "en_US",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
   },
 };
 
@@ -42,6 +38,7 @@ const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Isaiah Ball",
+  url: SITE_URL,
   jobTitle: ["Fashion Creator", "Model", "Creative Partner"],
   address: {
     "@type": "PostalAddress",

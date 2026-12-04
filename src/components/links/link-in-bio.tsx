@@ -10,13 +10,14 @@ import {
 } from "motion/react";
 import { useRef, type ComponentType, type SVGProps } from "react";
 import { useSafeReducedMotion } from "@/components/motion/use-safe-reduced-motion";
+import { CONTACT_EMAIL } from "@/lib/site";
 import { CopyEmailButton } from "./copy-email-button";
 import { ArrowUpRightIcon, InstagramIcon, MailIcon, TikTokIcon } from "./icons";
 
 // ---------------------------------------------------------------------------
 // Content. Edit here to change what the link page shows.
 // ---------------------------------------------------------------------------
-const EMAIL = "isaiahball2020@gmail.com";
+const EMAIL = CONTACT_EMAIL; // set in src/lib/site.ts
 
 const PORTRAIT = {
   src: "/images/looks/03-after-dark/01-hero-columns-standing.jpg",
@@ -149,6 +150,7 @@ function AmbientBackdrop() {
         src={PORTRAIT.src}
         alt=""
         fill
+        loading="eager"
         sizes="96px"
         className="scale-125 object-cover opacity-70 blur-3xl saturate-150"
       />
